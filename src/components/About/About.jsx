@@ -2,31 +2,51 @@ import React from "react";
 import "./About.css";
 import profileImage from "../../assets/images/halil-aybar.jpeg";
 
+const SKILLS = [
+  "React",
+  "JavaScript (ES2022)",
+  "Node.js",
+  "REST APIs",
+  "Accessible UI",
+];
+
 const About = () => (
-  <section className="about">
-    <div className="about__avatar">
-      <img src={profileImage} alt="Halil Aybar" className="about__image" />
-    </div>
-    <div className="about__content">
-      <h2 className="about__title">About the author</h2>
-      <p className="about__description">
-        Hi, I&apos;m Halil Aybar, a passionate full-stack web developer with a
-        strong foundation in modern web technologies. I specialize in React,
-        JavaScript, Node.js, and creating responsive, user-friendly applications
-        that solve real-world problems.
-      </p>
-      <p className="about__description">
-        Through my journey with TripleTen&apos;s intensive web development
-        bootcamp, I&apos;ve mastered frontend and backend development, API
-        integration, database management, and deployment strategies. I&apos;m
-        passionate about writing clean, efficient code and creating seamless
-        user experiences.
-      </p>
-      <p className="about__description">
-        I&apos;m excited to bring my technical skills, problem-solving mindset,
-        and collaborative spirit to help businesses build innovative web
-        solutions that drive growth and user engagement.
-      </p>
+  <section className="about" aria-labelledby="about-heading">
+    <div className="about__container">
+      <div className="about__avatar">
+        <img
+          src={profileImage}
+          alt="Halil Aybar smiling by the water at sunset"
+          className="about__image"
+        />
+      </div>
+
+      <div className="about__content">
+        <p className="about__eyebrow">About the author</p>
+        <h2 id="about-heading" className="about__title">
+          Hi, I&apos;m Halil Aybar
+        </h2>
+        <p className="about__description">
+          I&apos;m a full-stack web developer focused on building responsive,
+          thoughtfully designed applications with React, modern JavaScript, and
+          Node.js. I care deeply about clean architecture, reliable API
+          integrations, and interfaces that feel effortless to use.
+        </p>
+        <p className="about__description">
+          Through TripleTen&apos;s intensive software engineering program, I
+          built end-to-end applications spanning frontend design systems,
+          authentication flows, third-party API orchestration, and production
+          deployments.
+        </p>
+
+        <ul className="about__skills" aria-label="Core technologies">
+          {SKILLS.map((skill) => (
+            <li key={skill} className="about__skill">
+              {skill}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 );

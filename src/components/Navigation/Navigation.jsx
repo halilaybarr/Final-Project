@@ -2,8 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import "./Navigation.css";
 
-const Navigation = ({ isLoggedIn, onLinkClick, currentPath }) => (
-  <nav className="navigation">
+const Navigation = ({
+  isLoggedIn,
+  onLinkClick,
+  currentPath,
+  savedCount = 0,
+}) => (
+  <nav className="navigation" aria-label="Main navigation">
     <Link
       to="/"
       className={`navigation__link ${
@@ -21,7 +26,12 @@ const Navigation = ({ isLoggedIn, onLinkClick, currentPath }) => (
         }`}
         onClick={onLinkClick}
       >
-        Saved articles
+        <span>Saved articles</span>
+        {savedCount > 0 && (
+          <span className="navigation__badge" aria-label={`${savedCount} saved`}>
+            {savedCount}
+          </span>
+        )}
       </Link>
     )}
   </nav>

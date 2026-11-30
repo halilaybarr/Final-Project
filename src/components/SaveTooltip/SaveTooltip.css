@@ -1,73 +1,49 @@
 .save-tooltip {
-  position: fixed;
-  z-index: 1000;
-  pointer-events: none;
-}
-
-.save-tooltip__content {
-  background: #ffffff;
-  border-radius: 8px;
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
   padding: 10px 14px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  animation: tooltipSlideIn 0.3s ease-out;
-  pointer-events: auto;
+  border-radius: 10px;
   white-space: nowrap;
-  color: #1a1b22;
-  font-size: 13px;
-  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
+  pointer-events: none;
+  animation: tooltipPopIn 0.18s var(--ease-out);
+}
+
+.save-tooltip_interactive {
+  pointer-events: auto;
   cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-/* Arrow pointing right (tooltip to the left of button) */
-.save-tooltip__content::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: -5px;
-  transform: translateY(-50%);
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 5px 0 5px 5px;
-  border-color: transparent transparent transparent #ffffff;
+.save-tooltip_interactive:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-accent);
 }
 
-.save-tooltip__content::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: -6px;
-  transform: translateY(-50%);
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 6px 0 6px 6px;
-  border-color: transparent transparent transparent rgba(0, 0, 0, 0.1);
-  z-index: -1;
-}
-
-.save-tooltip__content:hover {
-  background: #f8f9fa;
-}
-
-@keyframes tooltipSlideIn {
+@keyframes tooltipPopIn {
   from {
     opacity: 0;
-    transform: translateX(8px);
+    transform: translate(6px, -50%);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate(0, -50%);
   }
 }
 
-/* Mobile positioning */
-@media screen and (max-width: 768px) {
-  .save-tooltip__content {
-    font-size: 12px;
-    padding: 8px 12px;
+@media screen and (max-width: 600px) {
+  .save-tooltip {
+    font-size: 11px;
+    padding: 8px 11px;
   }
 }

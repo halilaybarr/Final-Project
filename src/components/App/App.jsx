@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
+  Navigate,
   useNavigate,
   useLocation,
 } from "react-router-dom";
@@ -13,21 +14,113 @@ import SavedNews from "../SavedNews/SavedNews";
 import LoginModal from "../LoginModal/LoginModal";
 import RegisterModal from "../RegisterModal/RegisterModal";
 import SuccessModal from "../SuccessModal/SuccessModal";
+import Toast from "../Toast/Toast";
+import { fetchNews } from "../../utils/api";
+import {
+  authorize,
+  register,
+  getStoredSession,
+  clearStoredSession,
+} from "../../utils/auth";
+import {
+  getItems,
+  saveArticle,
+  removeArticle,
+} from "../../utils/savedArticlesAPI";
 import "./App.css";
+
+const LAST_SEARCH_KEY = "newsexplorer_last_search";
+
+const readLastSearch = () => {
+  try {
+    const raw = sessionStorage.getItem(LAST_SEARCH_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
 
 const AppContent = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [articles, setArticles] = useState([]);
+  const cachedSearch = readLastSearch();
+
+  const [articles, setArticles] = useState(cachedSearch?.articles || []);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(
+    Boolean(cachedSearch?.articles?.length),
+  );
   const [error, setError] = useState("");
   const [visibleCards, setVisibleCards] = useState(3);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [savedArticles, setSavedArticles] = useState([]);
   const [activeModal, setActiveModal] = useState(null);
-  const [currentSearchKeyword, setCurrentSearchKeyword] = useState("");
+  const [currentSearchKeyword, setCurrentSearchKeyword] = useState(
+    cachedSearch?.keyword || "",
+  );
+  const [isDemoFeed, setIsDemoFeed] = useState(
+    Boolean(cachedSearch?.isDemoFeed),
+  );
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((message, options = {}) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({
+      message,
+      type: options.type || "default",
+      actionLabel: options.actionLabel,
+      onAction: options.onAction,
+    });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, options.duration || 3600);
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Restore session and saved articles on initial load
+  useEffect(() => {
+    const storedSession = getStoredSession();
+    if (!storedSession) {
+      return;
+    }
+
+    setCurrentUser({
+      name: storedSession.name,
+      email: storedSession.email,
+    });
+    setIsLoggedIn(true);
+
+    getItems()
+      .then((items) => setSavedArticles(items))
+      .catch((err) => console.error("Error loading saved articles:", err));
+  }, []);
+
+  // Update page title on route change
+  useEffect(() => {
+    if (location.pathname === "/saved-news") {
+      document.title = "Saved Articles — NewsExplorer";
+    } else {
+      document.title = "NewsExplorer — Global News & Personal Reading List";
+    }
+  }, [location.pathname]);
 
   const handleSearch = async (searchQuery) => {
     setIsLoading(true);
@@ -37,28 +130,44 @@ const AppContent = () => {
     setCurrentSearchKeyword(searchQuery);
 
     try {
-      const { fetchNews } = await import("../../utils/api.js");
       const today = new Date();
       const weekAgo = new Date();
       weekAgo.setDate(today.getDate() - 7);
 
-      const articles = await fetchNews(
+      const result = await fetchNews(
         searchQuery,
-        "c336c646c8d44e399c65a611afacf0fd",
+        import.meta.env.VITE_NEWS_API_KEY,
         weekAgo.toISOString().split("T")[0],
         today.toISOString().split("T")[0],
-        100
+        100,
       );
 
-      if (articles.length === 0) {
-        setError("Sorry, but nothing matched your search terms.");
+      setIsDemoFeed(Boolean(result.isDemoFeed));
+
+      if (result.articles.length === 0) {
+        setError(
+          `No articles matched "${searchQuery}". Try another topic or pick one of the suggestions below.`,
+        );
+        setArticles([]);
       } else {
-        setArticles(articles);
+        setArticles(result.articles);
+        try {
+          sessionStorage.setItem(
+            LAST_SEARCH_KEY,
+            JSON.stringify({
+              keyword: searchQuery,
+              articles: result.articles,
+              isDemoFeed: Boolean(result.isDemoFeed),
+            }),
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
       }
     } catch (err) {
       setError(
         err.message ||
-          "Sorry, something went wrong during the request. Please try again later."
+          "Sorry, something went wrong during the request. Please try again later.",
       );
       setArticles([]);
     } finally {
@@ -71,128 +180,119 @@ const AppContent = () => {
   };
 
   const handleLogin = async (credentials) => {
+    const userData = await authorize(credentials);
+    setCurrentUser({ name: userData.name, email: userData.email });
+    setIsLoggedIn(true);
+
     try {
-      const { authorize } = await import("../../utils/auth.js");
-      const userData = await authorize(credentials);
-
-      // Store the JWT token in localStorage FIRST
-      localStorage.setItem("jwt", userData.token);
-
-      setCurrentUser({ name: userData.name });
-      setIsLoggedIn(true);
-
-      // Close modal first
-      setActiveModal(null);
-
-      // Load saved articles after token is stored
-      try {
-        const { getItems } = await import("../../utils/savedArticlesAPI.js");
-        const userSavedArticles = await getItems();
-        setSavedArticles(userSavedArticles);
-      } catch (error) {
-        console.error("Error loading saved articles:", error);
-        // Don't throw, just log - user can still use the app
-      }
-
-      // Navigate to saved articles
-      navigate("/saved-news");
-
-      return userData;
-    } catch (error) {
-      throw error;
+      const userSavedArticles = await getItems();
+      setSavedArticles(userSavedArticles);
+    } catch (err) {
+      console.error("Error loading saved articles:", err);
     }
+
+    setActiveModal(null);
+    showToast(`Welcome back, ${userData.name}!`, { type: "success" });
+
+    if (location.pathname === "/saved-news") {
+      return userData;
+    }
+
+    return userData;
   };
 
   const handleRegister = async (userData) => {
-    try {
-      const { register } = await import("../../utils/auth.js");
-      const newUser = await register(userData);
-
-      // Store the JWT token in localStorage
-      localStorage.setItem("jwt", newUser.token);
-
-      setActiveModal("success");
-      return newUser;
-    } catch (error) {
-      throw error;
-    }
+    const newUser = await register(userData);
+    setActiveModal("success");
+    return newUser;
   };
 
   const handleLogout = () => {
-    // Remove JWT token from localStorage
-    localStorage.removeItem("jwt");
-
+    clearStoredSession();
     setCurrentUser(null);
     setIsLoggedIn(false);
     setSavedArticles([]);
+    showToast("You have been signed out.", { type: "info" });
+
+    if (location.pathname === "/saved-news") {
+      navigate("/");
+    }
   };
 
-  const handleOpenLoginModal = () => {
+  const handleOpenLoginModal = useCallback(() => {
     setActiveModal("login");
-  };
+  }, []);
 
-  const _handleOpenRegisterModal = () => {
-    setActiveModal("register");
-  };
-
-  const handleCloseModal = () => {
+  const handleCloseModal = useCallback(() => {
     setActiveModal(null);
-  };
+  }, []);
 
-  const handleSwitchToRegister = () => {
+  const handleSwitchToRegister = useCallback(() => {
     setActiveModal("register");
-  };
+  }, []);
 
-  const handleSwitchToLogin = () => {
+  const handleSwitchToLogin = useCallback(() => {
     setActiveModal("login");
-  };
-
-  const handleSuccessModalClose = () => {
-    setActiveModal("login");
-  };
-
-  const _handleSuccessLogin = () => {
-    setActiveModal(null);
-    navigate("/saved-news");
-  };
+  }, []);
 
   const handleSaveArticle = async (article) => {
     if (!isLoggedIn) {
+      setActiveModal("login");
       return;
     }
 
     try {
-      const { saveArticle } = await import("../../utils/savedArticlesAPI.js");
       const articleWithKeyword = {
         ...article,
-        keyword: currentSearchKeyword,
+        keyword: article.keyword || currentSearchKeyword || "General",
       };
       const savedArticle = await saveArticle(articleWithKeyword);
-      setSavedArticles((prev) => [...prev, savedArticle]);
-    } catch (error) {
-      console.error("Error saving article:", error);
+      setSavedArticles((prev) => {
+        if (prev.some((item) => item.url === savedArticle.url)) {
+          return prev;
+        }
+        return [savedArticle, ...prev];
+      });
+      showToast("Saved to your reading list", { type: "success" });
+    } catch (err) {
+      console.error("Error saving article:", err);
     }
   };
 
   const handleRemoveArticle = async (article) => {
+    const matchingSaved = savedArticles.find(
+      (item) =>
+        item.url === article.url || (article._id && item._id === article._id),
+    );
+    const identifier = matchingSaved?._id || article._id || article.url;
+
     try {
-      const { removeArticle } = await import("../../utils/savedArticlesAPI.js");
-      await removeArticle(article._id || article.url);
+      await removeArticle(identifier);
       setSavedArticles((prev) =>
         prev.filter(
           (saved) =>
-            (saved._id && saved._id !== article._id) ||
-            saved.url !== article.url
-        )
+            saved.url !== article.url &&
+            (!identifier || saved._id !== identifier),
+        ),
       );
-    } catch (error) {
-      console.error("Error removing article:", error);
+
+      const restoreTarget = matchingSaved || article;
+      showToast("Removed from saved articles", {
+        type: "info",
+        actionLabel: "Undo",
+        onAction: () => {
+          handleSaveArticle(restoreTarget);
+        },
+      });
+    } catch (err) {
+      console.error("Error removing article:", err);
     }
   };
 
-  const isArticleSaved = (article) => {
-    return savedArticles.some((saved) => saved.url === article.url);
-  };
+  const isArticleSaved = useCallback(
+    (article) => savedArticles.some((saved) => saved.url === article.url),
+    [savedArticles],
+  );
 
   return (
     <div className="app">
@@ -202,6 +302,7 @@ const AppContent = () => {
         onOpenLoginModal={handleOpenLoginModal}
         onLogout={handleLogout}
         currentPath={location.pathname}
+        savedCount={savedArticles.length}
       />
       <Routes>
         <Route
@@ -213,10 +314,13 @@ const AppContent = () => {
               hasSearched={hasSearched}
               error={error}
               visibleCards={visibleCards}
+              currentSearchKeyword={currentSearchKeyword}
+              isDemoFeed={isDemoFeed}
               onSearch={handleSearch}
               onShowMore={showMoreCards}
               isLoggedIn={isLoggedIn}
               onSaveArticle={handleSaveArticle}
+              onRemoveArticle={handleRemoveArticle}
               isArticleSaved={isArticleSaved}
               onOpenLoginModal={handleOpenLoginModal}
             />
@@ -230,9 +334,11 @@ const AppContent = () => {
               isLoggedIn={isLoggedIn}
               currentUser={currentUser}
               onRemoveArticle={handleRemoveArticle}
+              onOpenLoginModal={handleOpenLoginModal}
             />
           }
         />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
 
@@ -252,18 +358,19 @@ const AppContent = () => {
 
       <SuccessModal
         isOpen={activeModal === "success"}
-        onClose={handleSuccessModalClose}
+        onClose={handleCloseModal}
+        onSignInClick={handleSwitchToLogin}
       />
+
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 };
 
-const App = () => {
-  return (
-    <Router>
-      <AppContent />
-    </Router>
-  );
-};
+const App = () => (
+  <Router>
+    <AppContent />
+  </Router>
+);
 
 export default App;

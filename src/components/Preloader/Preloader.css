@@ -1,27 +1,25 @@
 .preloader {
   display: flex;
   flex-direction: column;
+  gap: 32px;
+  width: 100%;
+}
+
+.preloader__status {
+  display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  width: 100%;
-  height: 200px;
+  gap: 14px;
 }
 
 .circle-preloader {
-  display: block;
-  width: 50px;
-  height: 50px;
-  border: 4px solid #c4c4c4;
-  border-bottom-color: #347eff;
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid rgba(26, 27, 34, 0.14);
+  border-top-color: var(--color-accent);
   border-radius: 50%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin: auto;
   animation: spin 0.75s infinite linear;
+  flex-shrink: 0;
 }
 
 @keyframes spin {
@@ -31,10 +29,105 @@
 }
 
 .preloader__text {
-  font-family: "Roboto", sans-serif;
-  margin-top: 80px;
-  font-size: 18px;
-  color: #1a1b22;
-  text-align: center;
+  font-family: var(--font-ui);
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-ink-secondary);
   font-weight: 500;
+}
+
+.preloader__skeletons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.skeleton-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-card__media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.skeleton-card__body {
+  padding: 20px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-card__line {
+  height: 12px;
+  border-radius: 6px;
+  width: 100%;
+}
+
+.skeleton-card__line_short {
+  width: 34%;
+  height: 11px;
+}
+
+.skeleton-card__line_title {
+  height: 18px;
+  width: 92%;
+  margin-top: 4px;
+}
+
+.skeleton-card__line_title-2 {
+  height: 18px;
+  width: 68%;
+  margin-bottom: 6px;
+}
+
+.skeleton-card__line_medium {
+  width: 78%;
+}
+
+.skeleton-card__footer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #eceef1 25%, #f6f7f9 50%, #eceef1 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .preloader__skeletons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .skeleton-card:last-child {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .preloader__skeletons {
+    grid-template-columns: 1fr;
+  }
+
+  .skeleton-card:nth-child(2) {
+    display: none;
+  }
 }

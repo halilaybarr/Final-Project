@@ -1,39 +1,42 @@
 import React from "react";
+import ModalWithForm from "../ModalWithForm/ModalWithForm";
 import "./SuccessModal.css";
 
-const SuccessModal = ({ isOpen, onClose }) => {
-  const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
-  if (!isOpen) {
-    return null;
-  }
-
+const SuccessModal = ({ isOpen, onClose, onSignInClick }) => {
   return (
-    <div className="modal-overlay" onClick={handleOverlayClick}>
-      <div className="modal modal_success">
-        <button
-          className="modal__close"
-          onClick={onClose}
-          aria-label="Close modal"
-        >
-          ×
-        </button>
-
-        <div className="success-modal__content">
-          <div className="success-modal__icon">✓</div>
-          <h2 className="success-modal__title">
-            Registration successfully completed!
-          </h2>
-          <button className="success-modal__button" onClick={onClose}>
-            Sign in
-          </button>
+    <ModalWithForm
+      isOpen={isOpen}
+      onClose={onClose}
+      titleId="success-modal-title"
+      className="modal_success"
+    >
+      <div className="success-modal__content">
+        <div className="success-modal__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 13L9.5 17.5L19 7"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
+        <h2 id="success-modal-title" className="success-modal__title">
+          Registration successfully completed!
+        </h2>
+        <p className="success-modal__subtitle">
+          Your account is ready. Sign in now to start saving articles.
+        </p>
+        <button
+          type="button"
+          className="modal__submit success-modal__button"
+          onClick={onSignInClick || onClose}
+        >
+          Sign in
+        </button>
       </div>
-    </div>
+    </ModalWithForm>
   );
 };
 

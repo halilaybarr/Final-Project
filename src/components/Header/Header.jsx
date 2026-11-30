@@ -9,36 +9,32 @@ const Header = ({
   onOpenLoginModal,
   onLogout,
   currentPath,
+  savedCount = 0,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isHomePage = currentPath === "/";
-  const headerClass = isHomePage ? "header" : "header header_dark";
+  const headerClass = isHomePage ? "header" : "header header_light";
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
+    if (!isMobileMenuOpen) {
+      return undefined;
     }
 
-    // Cleanup on unmount
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isMobileMenuOpen]);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-  // Handle Escape key to close mobile menu
-  useEffect(() => {
     const handleEscape = (event) => {
-      if (event.key === "Escape" && isMobileMenuOpen) {
+      if (event.key === "Escape") {
         setIsMobileMenuOpen(false);
       }
     };
 
     document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = previousOverflow || "";
+    };
   }, [isMobileMenuOpen]);
 
   const handleSignInClick = () => {
@@ -47,19 +43,18 @@ const Header = ({
   };
 
   const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+    setIsMobileMenuOpen((prev) => !prev);
   };
 
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
   };
 
-  const handleLogout = () => {
+  const handleLogoutClick = () => {
     onLogout();
     setIsMobileMenuOpen(false);
   };
 
-  // Handle click outside to close menu
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) {
       setIsMobileMenuOpen(false);
@@ -68,48 +63,73 @@ const Header = ({
 
   return (
     <header className={headerClass}>
-      <Link to="/" className="header__logo" onClick={closeMobileMenu}>
-        NewsExplorer
-      </Link>
+      <div className="header__container">
+        <Link to="/" className="header__logo" onClick={closeMobileMenu}>
+          NewsExplorer<span className="header__logo-dot" aria-hidden="true">.</span>
+        </Link>
 
-      <button
-        className={`header__menu-button ${
-          isMobileMenuOpen ? "header__menu-button_active" : ""
-        }`}
-        onClick={toggleMobileMenu}
-        aria-label="Toggle menu"
-      >
-        <span className="header__menu-line"></span>
-        <span className="header__menu-line"></span>
-        <span className="header__menu-line"></span>
-      </button>
+        <button
+          type="button"
+          className={`header__menu-button ${
+            isMobileMenuOpen ? "header__menu-button_active" : ""
+          }`}
+          onClick={toggleMobileMenu}
+          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMobileMenuOpen}
+        >
+          <span className="header__menu-line" />
+          <span className="header__menu-line" />
+          <span className="header__menu-line" />
+        </button>
 
-      <div
-        className={`header__nav ${isMobileMenuOpen ? "header__nav_open" : ""}`}
-        onClick={handleOverlayClick}
-      >
-        <Navigation
-          isLoggedIn={isLoggedIn}
-          onLinkClick={closeMobileMenu}
-          currentPath={currentPath}
-        />
-        {isLoggedIn ? (
-          <div className="header__user">
-            <span className="header__username">{currentUser?.name}</span>
+        <div
+          className={`header__nav ${isMobileMenuOpen ? "header__nav_open" : ""}`}
+          onClick={handleOverlayClick}
+        >
+          <Navigation
+            isLoggedIn={isLoggedIn}
+            onLinkClick={closeMobileMenu}
+            currentPath={currentPath}
+            savedCount={savedCount}
+          />
+          {isLoggedIn ? (
             <button
-              className="header__logout"
-              onClick={handleLogout}
-              aria-label="Logout"
+              type="button"
+              className="header__user-pill"
+              onClick={handleLogoutClick}
+              aria-label={`Sign out (${currentUser?.name || "Account"})`}
+              title="Sign out"
             >
-              <span className="header__logout-text">Sign out</span>
-              <span className="header__logout-icon">↗</span>
+              <span className="header__username">
+                {currentUser?.name || "Reader"}
+              </span>
+              <svg
+                className="header__logout-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
-          </div>
-        ) : (
-          <button className="header__signin" onClick={handleSignInClick}>
-            Sign in
-          </button>
-        )}
+          ) : (
+            <button
+              type="button"
+              className="header__signin"
+              onClick={handleSignInClick}
+            >
+              Sign in
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );

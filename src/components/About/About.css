@@ -1,112 +1,129 @@
 .about {
-  display: flex;
-  gap: 40px;
-  padding: 80px 104px;
+  width: 100%;
+  background: var(--color-surface);
+  padding: 88px 0;
+}
+
+.about__container {
   max-width: 1440px;
   margin: 0 auto;
+  padding: 0 var(--page-gutter-desktop);
+  display: flex;
+  gap: 64px;
   align-items: center;
 }
 
 .about__avatar {
   flex-shrink: 0;
+  position: relative;
 }
 
 .about__image {
-  width: 464px;
-  height: 464px;
+  width: 380px;
+  height: 380px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: center;
+  object-position: 28% 22%;
+  display: block;
+  box-shadow: var(--shadow-md);
+  border: 6px solid var(--color-surface-subtle);
 }
 
 .about__content {
   flex: 1;
+  max-width: 600px;
+}
+
+.about__eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
 }
 
 .about__title {
-  font-family: "Roboto Slab", serif;
-  font-size: 40px;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.4vw, 40px);
   font-weight: 400;
-  line-height: 44px;
-  margin: 0 0 24px 0;
-  color: #1a1b22;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+  color: var(--color-ink);
 }
 
 .about__description {
-  font-size: 18px;
-  line-height: 24px;
-  margin: 0 0 24px 0;
-  color: #1a1b22;
+  font-size: 17px;
+  line-height: 27px;
+  margin: 0 0 18px;
+  color: var(--color-ink-secondary);
 }
 
-.about__description:last-child {
-  margin-bottom: 0;
+.about__skills {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-@media screen and (max-width: 1200px) and (min-width: 1024px) {
+.about__skill {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+}
+
+@media screen and (max-width: 1024px) {
   .about {
-    padding: 70px 80px;
-    gap: 36px;
+    padding: 64px 0;
   }
 
-  .about__image {
-    width: 400px;
-    height: 400px;
-  }
-
-  .about__title {
-    font-size: 38px;
-    line-height: 42px;
-  }
-
-  .about__description {
-    font-size: 17px;
-    line-height: 23px;
-  }
-}
-
-@media screen and (max-width: 1023px) and (min-width: 769px) {
-  .about {
-    padding: 64px 40px;
+  .about__container {
+    padding: 0 var(--page-gutter-tablet);
     gap: 40px;
   }
 
   .about__image {
-    width: 260px;
-    height: 260px;
-  }
-
-  .about__title {
-    font-size: 34px;
-    line-height: 38px;
+    width: 264px;
+    height: 264px;
   }
 
   .about__description {
     font-size: 16px;
-    line-height: 23px;
+    line-height: 25px;
   }
 }
 
 @media screen and (max-width: 768px) {
   .about {
+    padding: 56px 0;
+  }
+
+  .about__container {
     flex-direction: column;
-    padding: 64px 16px;
+    padding: 0 var(--page-gutter-mobile);
     gap: 32px;
     text-align: center;
   }
 
   .about__image {
-    width: 280px;
-    height: 280px;
+    width: 240px;
+    height: 240px;
   }
 
-  .about__title {
-    font-size: 30px;
-    line-height: 34px;
+  .about__content {
+    max-width: 100%;
   }
 
-  .about__description {
-    font-size: 16px;
-    line-height: 22px;
+  .about__skills {
+    justify-content: center;
   }
 }

@@ -1,5 +1,1 @@
-/* Import shared modal styles */
-@import "../LoginModal/LoginModal.css";
-
-/* RegisterModal inherits all styles from LoginModal */
-/* No additional styles needed as they share the same design */
+/* RegisterModal inherits all shared dialog styles from ModalWithForm.css */

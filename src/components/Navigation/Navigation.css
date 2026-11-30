@@ -1,48 +1,85 @@
 .navigation {
   display: flex;
-  gap: 34px;
+  align-items: center;
+  gap: 32px;
+  height: 100%;
 }
 
 .navigation__link {
-  font-size: 18px;
-  font-weight: 500;
-  text-decoration: none;
-  color: inherit;
-  transition: opacity 0.3s ease;
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  font-size: 16px;
+  font-weight: 500;
+  color: inherit;
+  opacity: 0.78;
+  transition: opacity var(--transition-fast);
 }
 
 .navigation__link:hover {
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .navigation__link_active {
-  border-bottom: 3px solid currentColor;
-  padding-bottom: 4px;
+  opacity: 1;
+}
+
+.navigation__link_active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 3px 3px 0 0;
+}
+
+.navigation__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+}
+
+.header_light .navigation__badge {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 @media screen and (max-width: 768px) {
   .navigation {
     flex-direction: column;
-    gap: 40px;
+    height: auto;
+    gap: 28px;
     align-items: center;
   }
 
   .navigation__link {
-    font-size: 18px;
-    font-weight: 500;
-    color: white;
-    text-decoration: none;
-    transition: opacity 0.3s ease;
-    position: relative;
+    height: auto;
+    font-size: 22px;
+    font-family: var(--font-serif);
+    color: #ffffff;
+    padding-bottom: 6px;
   }
 
-  .navigation__link:hover {
-    opacity: 0.7;
+  .navigation__link_active::after {
+    bottom: 0;
+    background: var(--color-accent);
   }
 
-  .navigation__link_active {
-    border-bottom: 3px solid white;
-    padding-bottom: 4px;
+  .header_light .navigation__badge {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
   }
 }

@@ -1,2 +1,303 @@
-/* ModalWithForm.css */
-/* Styles for ModalWithForm component */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 18, 26, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+.modal {
+  position: relative;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  width: 100%;
+  max-width: 430px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--color-border);
+  animation: modalPopIn 0.24s var(--ease-out);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.modal__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--color-ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.modal__close:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-ink);
+}
+
+.modal__title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+  color: var(--color-ink);
+  text-align: left;
+  padding-right: 28px;
+}
+
+.modal__subtitle {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-ink-muted);
+  margin: 0 0 24px;
+}
+
+.modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal__label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-accent);
+  letter-spacing: 0.02em;
+}
+
+.modal__input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.modal__input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.modal__input_with-toggle {
+  padding-right: 44px;
+}
+
+.modal__input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+.modal__input::placeholder {
+  color: var(--color-ink-subtle);
+}
+
+.modal__input_error {
+  border-color: var(--color-danger);
+}
+
+.modal__input_error:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.14);
+}
+
+.modal__toggle-password {
+  position: absolute;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-muted);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.modal__toggle-password:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-subtle);
+}
+
+.modal__error {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-danger);
+}
+
+.modal__submit-error {
+  background: var(--color-danger-soft);
+  border: 1px solid rgba(217, 48, 37, 0.25);
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: var(--color-danger);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.modal__submit {
+  width: 100%;
+  background: var(--color-accent);
+  color: #ffffff;
+  border-radius: var(--radius-pill);
+  padding: 15px 24px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  margin-top: 6px;
+  transition: background-color var(--transition-fast), transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+  box-shadow: 0 4px 12px rgba(47, 113, 229, 0.28);
+}
+
+.modal__submit:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(47, 113, 229, 0.34);
+}
+
+.modal__submit:active:not(:disabled) {
+  transform: translateY(0);
+  background: var(--color-accent-active);
+}
+
+.modal__submit:disabled {
+  background: #e6e8eb;
+  color: #9ca3af;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.modal__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--color-ink-subtle);
+  font-size: 12px;
+}
+
+.modal__divider::before,
+.modal__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.modal__demo-button {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-subtle);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.modal__demo-button:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-ink);
+}
+
+.modal__demo-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal__switch {
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-ink-muted);
+  margin: 18px 0 0;
+}
+
+.modal__switch-button {
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.modal__switch-button:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .modal-overlay {
+    padding: 16px;
+    align-items: flex-end;
+  }
+
+  .modal {
+    padding: 28px 22px 24px;
+    border-radius: 20px 20px 16px 16px;
+    max-width: 100%;
+  }
+
+  .modal__title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .modal__input {
+    font-size: 16px;
+    min-height: 48px;
+  }
+
+  .modal__submit {
+    min-height: 50px;
+  }
+}

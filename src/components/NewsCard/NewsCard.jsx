@@ -42,6 +42,7 @@ const NewsCard = ({
   showRemoveButton = false,
   isSaved = false,
   onOpenLoginModal,
+  onOpenArticle,
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -91,9 +92,20 @@ const NewsCard = ({
     }
   };
 
+  const handleArticleOpen = (e) => {
+    if (!onOpenArticle) {
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) {
+      return;
+    }
+    e.preventDefault();
+    onOpenArticle(article);
+  };
+
   return (
     <article className="news-card">
-      <div className="news-card__media">
+      <div className="news-card__media" onClick={handleArticleOpen}>
         {!imageError && article.urlToImage ? (
           <img
             src={article.urlToImage}
@@ -122,6 +134,7 @@ const NewsCard = ({
           className="news-card__action-group"
           onMouseEnter={() => setShowTooltip(true)}
           onMouseLeave={() => setShowTooltip(false)}
+          onClick={(e) => e.stopPropagation()}
         >
           {showRemoveButton ? (
             <>
@@ -206,6 +219,7 @@ const NewsCard = ({
         target="_blank"
         rel="noopener noreferrer"
         className="news-card__body"
+        onClick={handleArticleOpen}
       >
         {formattedDate && <time className="news-card__date">{formattedDate}</time>}
         <h3 className="news-card__title">{article.title}</h3>
@@ -215,10 +229,10 @@ const NewsCard = ({
         <div className="news-card__footer">
           <span className="news-card__source">{sourceName}</span>
           <span className="news-card__read-more" aria-hidden="true">
-            Read
+            Quick read
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
               <path
-                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                d="M3 8h10M9 4l4 4-4 4"
                 stroke="currentColor"
                 strokeWidth="1.6"
                 strokeLinecap="round"

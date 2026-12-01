@@ -74,6 +74,11 @@
   width: 18px;
   height: 18px;
   display: block;
+  transition: filter var(--transition-fast);
+}
+
+[data-theme="dark"] .footer__icon {
+  filter: invert(1) brightness(1.1);
 }
 
 @media screen and (max-width: 1024px) {

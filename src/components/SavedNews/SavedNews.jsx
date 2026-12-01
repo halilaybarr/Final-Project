@@ -10,6 +10,7 @@ const SavedNews = ({
   currentUser,
   onRemoveArticle,
   onOpenLoginModal,
+  onOpenArticle,
 }) => {
   const [activeKeyword, setActiveKeyword] = useState("All");
 
@@ -110,6 +111,9 @@ const SavedNews = ({
                   isSaved={true}
                   onRemoveArticle={onRemoveArticle}
                   showRemoveButton={true}
+                  onOpenArticle={(selected) =>
+                    onOpenArticle && onOpenArticle(selected, filteredArticles)
+                  }
                 />
               ))}
             </div>

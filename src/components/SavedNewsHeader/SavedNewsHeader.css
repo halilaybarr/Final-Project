@@ -73,13 +73,13 @@
 }
 
 .saved-news-header__chip_active {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
-  color: #ffffff;
+  background: var(--color-inverse-bg);
+  border-color: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
 }
 
 .saved-news-header__chip_active:hover {
-  color: #ffffff;
+  color: var(--color-inverse-text);
 }
 
 .saved-news-header__chip-count {
@@ -97,8 +97,8 @@
 }
 
 .saved-news-header__chip_active .saved-news-header__chip-count {
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: rgba(128, 128, 128, 0.24);
+  color: var(--color-inverse-text);
 }
 
 @media screen and (max-width: 1024px) {

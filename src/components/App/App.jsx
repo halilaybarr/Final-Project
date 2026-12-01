@@ -6,6 +6,7 @@ import {
   Navigate,
   useNavigate,
   useLocation,
+  useSearchParams,
 } from "react-router-dom";
 import Header from "../Header/Header";
 import Main from "../Main/Main";
@@ -14,6 +15,7 @@ import SavedNews from "../SavedNews/SavedNews";
 import LoginModal from "../LoginModal/LoginModal";
 import RegisterModal from "../RegisterModal/RegisterModal";
 import SuccessModal from "../SuccessModal/SuccessModal";
+import ArticleDrawer from "../ArticleDrawer/ArticleDrawer";
 import Toast from "../Toast/Toast";
 import { fetchNews } from "../../utils/api";
 import {
@@ -30,6 +32,9 @@ import {
 import "./App.css";
 
 const LAST_SEARCH_KEY = "newsexplorer_last_search";
+const RECENT_SEARCHES_KEY = "newsexplorer_recent_searches";
+const THEME_STORAGE_KEY = "newsexplorer_theme";
+const MAX_RECENT_SEARCHES = 5;
 
 const readLastSearch = () => {
   try {
@@ -40,11 +45,41 @@ const readLastSearch = () => {
   }
 };
 
+const readRecentSearches = () => {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT_SEARCHES) : [];
+  } catch {
+    return [];
+  }
+};
+
+const getInitialTheme = () => {
+  if (typeof document !== "undefined") {
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "dark" || attr === "light") {
+      return attr;
+    }
+  }
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return "light";
+};
+
 const AppContent = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const cachedSearch = readLastSearch();
 
+  const [theme, setTheme] = useState(getInitialTheme);
   const [articles, setArticles] = useState(cachedSearch?.articles || []);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(
@@ -65,8 +100,14 @@ const AppContent = () => {
   const [feedProvider, setFeedProvider] = useState(
     cachedSearch?.provider || "",
   );
+  const [recentSearches, setRecentSearches] = useState(readRecentSearches);
+  const [drawerState, setDrawerState] = useState({
+    article: null,
+    list: [],
+  });
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
+  const initialUrlQueryHandledRef = useRef(false);
 
   const showToast = useCallback((message, options = {}) => {
     if (toastTimerRef.current) {
@@ -98,6 +139,24 @@ const AppContent = () => {
     };
   }, []);
 
+  // Sync theme to document root & meta theme-color
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "dark" ? "#12141b" : "#1a1b22");
+    }
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }, []);
+
   // Restore session and saved articles on initial load
   useEffect(() => {
     const storedSession = getStoredSession();
@@ -120,64 +179,119 @@ const AppContent = () => {
   useEffect(() => {
     if (location.pathname === "/saved-news") {
       document.title = "Saved Articles — NewsExplorer";
+    } else if (currentSearchKeyword && hasSearched) {
+      document.title = `${currentSearchKeyword} — NewsExplorer`;
     } else {
       document.title = "NewsExplorer — Global News & Personal Reading List";
     }
-  }, [location.pathname]);
+  }, [location.pathname, currentSearchKeyword, hasSearched]);
 
-  const handleSearch = async (searchQuery) => {
-    setIsLoading(true);
-    setError("");
-    setHasSearched(true);
-    setVisibleCards(3);
-    setCurrentSearchKeyword(searchQuery);
+  const recordRecentSearch = useCallback((term) => {
+    const trimmed = term.trim();
+    if (!trimmed) {
+      return;
+    }
+    setRecentSearches((prev) => {
+      const updated = [
+        trimmed,
+        ...prev.filter((item) => item.toLowerCase() !== trimmed.toLowerCase()),
+      ].slice(0, MAX_RECENT_SEARCHES);
+      try {
+        localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors
+      }
+      return updated;
+    });
+  }, []);
 
+  const handleClearRecentSearches = useCallback(() => {
+    setRecentSearches([]);
     try {
-      const today = new Date();
-      const weekAgo = new Date();
-      weekAgo.setDate(today.getDate() - 7);
+      localStorage.removeItem(RECENT_SEARCHES_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
-      const result = await fetchNews(
-        searchQuery,
-        weekAgo.toISOString().split("T")[0],
-        today.toISOString().split("T")[0],
-        30,
-      );
+  const handleSearch = useCallback(
+    async (searchQuery, options = {}) => {
+      const trimmed = searchQuery.trim();
+      if (!trimmed) {
+        return;
+      }
 
-      setIsDemoFeed(Boolean(result.isDemoFeed));
-      setFeedProvider(result.provider || "");
+      setIsLoading(true);
+      setError("");
+      setHasSearched(true);
+      setVisibleCards(3);
+      setCurrentSearchKeyword(trimmed);
+      recordRecentSearch(trimmed);
 
-      if (result.articles.length === 0) {
+      if (!options.skipUrlSync && location.pathname === "/") {
+        setSearchParams({ q: trimmed }, { replace: true });
+      }
+
+      try {
+        const today = new Date();
+        const weekAgo = new Date();
+        weekAgo.setDate(today.getDate() - 7);
+
+        const result = await fetchNews(
+          trimmed,
+          weekAgo.toISOString().split("T")[0],
+          today.toISOString().split("T")[0],
+          30,
+        );
+
+        setIsDemoFeed(Boolean(result.isDemoFeed));
+        setFeedProvider(result.provider || "");
+
+        if (result.articles.length === 0) {
+          setError(
+            `No articles matched "${trimmed}". Try another topic or pick one of the suggestions below.`,
+          );
+          setArticles([]);
+        } else {
+          setArticles(result.articles);
+          try {
+            sessionStorage.setItem(
+              LAST_SEARCH_KEY,
+              JSON.stringify({
+                keyword: trimmed,
+                articles: result.articles,
+                isDemoFeed: Boolean(result.isDemoFeed),
+                provider: result.provider || "",
+              }),
+            );
+          } catch {
+            // Ignore storage quota errors
+          }
+        }
+      } catch (err) {
         setError(
-          `No articles matched "${searchQuery}". Try another topic or pick one of the suggestions below.`,
+          err.message ||
+            "Sorry, something went wrong during the request. Please try again later.",
         );
         setArticles([]);
-      } else {
-        setArticles(result.articles);
-        try {
-          sessionStorage.setItem(
-            LAST_SEARCH_KEY,
-            JSON.stringify({
-              keyword: searchQuery,
-              articles: result.articles,
-              isDemoFeed: Boolean(result.isDemoFeed),
-              provider: result.provider || "",
-            }),
-          );
-        } catch {
-          // Ignore storage quota errors
-        }
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err) {
-      setError(
-        err.message ||
-          "Sorry, something went wrong during the request. Please try again later.",
-      );
-      setArticles([]);
-    } finally {
-      setIsLoading(false);
+    },
+    [location.pathname, recordRecentSearch, setSearchParams],
+  );
+
+  // Trigger search automatically if a shareable /?q= query is in the URL
+  useEffect(() => {
+    if (initialUrlQueryHandledRef.current || location.pathname !== "/") {
+      return;
     }
-  };
+    const urlQuery = (searchParams.get("q") || "").trim();
+    if (urlQuery) {
+      initialUrlQueryHandledRef.current = true;
+      handleSearch(urlQuery, { skipUrlSync: true });
+    }
+  }, [location.pathname, searchParams, handleSearch]);
 
   const showMoreCards = () => {
     setVisibleCards((prev) => prev + 3);
@@ -197,10 +311,6 @@ const AppContent = () => {
 
     setActiveModal(null);
     showToast(`Welcome back, ${userData.name}!`, { type: "success" });
-
-    if (location.pathname === "/saved-news") {
-      return userData;
-    }
 
     return userData;
   };
@@ -294,9 +404,47 @@ const AppContent = () => {
   };
 
   const isArticleSaved = useCallback(
-    (article) => savedArticles.some((saved) => saved.url === article.url),
+    (article) =>
+      Boolean(article && savedArticles.some((saved) => saved.url === article.url)),
     [savedArticles],
   );
+
+  // Quick-Read Article Drawer navigation
+  const handleOpenArticle = useCallback((article, list = []) => {
+    setDrawerState({
+      article,
+      list: list.length > 0 ? list : [article],
+    });
+  }, []);
+
+  const handleCloseDrawer = useCallback(() => {
+    setDrawerState({ article: null, list: [] });
+  }, []);
+
+  const activeDrawerIndex = drawerState.article
+    ? drawerState.list.findIndex((item) => item.url === drawerState.article.url)
+    : -1;
+
+  const handlePrevDrawerArticle = useCallback(() => {
+    if (activeDrawerIndex > 0) {
+      setDrawerState((prev) => ({
+        ...prev,
+        article: prev.list[activeDrawerIndex - 1],
+      }));
+    }
+  }, [activeDrawerIndex]);
+
+  const handleNextDrawerArticle = useCallback(() => {
+    if (
+      activeDrawerIndex >= 0 &&
+      activeDrawerIndex < drawerState.list.length - 1
+    ) {
+      setDrawerState((prev) => ({
+        ...prev,
+        article: prev.list[activeDrawerIndex + 1],
+      }));
+    }
+  }, [activeDrawerIndex, drawerState.list.length]);
 
   return (
     <div className="app">
@@ -307,6 +455,8 @@ const AppContent = () => {
         onLogout={handleLogout}
         currentPath={location.pathname}
         savedCount={savedArticles.length}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
       <Routes>
         <Route
@@ -321,6 +471,8 @@ const AppContent = () => {
               currentSearchKeyword={currentSearchKeyword}
               isDemoFeed={isDemoFeed}
               feedProvider={feedProvider}
+              recentSearches={recentSearches}
+              onClearRecentSearches={handleClearRecentSearches}
               onSearch={handleSearch}
               onShowMore={showMoreCards}
               isLoggedIn={isLoggedIn}
@@ -328,6 +480,7 @@ const AppContent = () => {
               onRemoveArticle={handleRemoveArticle}
               isArticleSaved={isArticleSaved}
               onOpenLoginModal={handleOpenLoginModal}
+              onOpenArticle={handleOpenArticle}
             />
           }
         />
@@ -340,12 +493,31 @@ const AppContent = () => {
               currentUser={currentUser}
               onRemoveArticle={handleRemoveArticle}
               onOpenLoginModal={handleOpenLoginModal}
+              onOpenArticle={handleOpenArticle}
             />
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
+
+      <ArticleDrawer
+        article={drawerState.article}
+        onClose={handleCloseDrawer}
+        isLoggedIn={isLoggedIn}
+        isSaved={isArticleSaved(drawerState.article)}
+        onSaveArticle={handleSaveArticle}
+        onRemoveArticle={handleRemoveArticle}
+        onOpenLoginModal={handleOpenLoginModal}
+        onCopySuccess={(msg) => showToast(msg, { type: "success" })}
+        hasPrev={activeDrawerIndex > 0}
+        hasNext={
+          activeDrawerIndex >= 0 &&
+          activeDrawerIndex < drawerState.list.length - 1
+        }
+        onPrev={handlePrevDrawerArticle}
+        onNext={handleNextDrawerArticle}
+      />
 
       <LoginModal
         isOpen={activeModal === "login"}

@@ -91,7 +91,7 @@
 }
 
 .search-form__search-icon {
-  color: var(--color-ink-subtle);
+  color: #8c93a0;
   flex-shrink: 0;
   margin-right: 12px;
 }
@@ -104,7 +104,7 @@
   padding: 14px 8px 14px 0;
   font-size: 16px;
   line-height: 22px;
-  color: var(--color-ink);
+  color: #1a1b22;
   outline: none;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .search-form__input::placeholder {
-  color: var(--color-ink-muted);
+  color: #6c727f;
 }
 
 .search-form__clear {
@@ -123,15 +123,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-ink-muted);
+  color: #6c727f;
   margin-right: 6px;
   flex-shrink: 0;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .search-form__clear:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-ink);
+  background: #ebedf0;
+  color: #1a1b22;
 }
 
 .search-form__button {
@@ -175,12 +175,17 @@
   backdrop-filter: blur(8px);
 }
 
-.search-form__topics {
+.search-form__topics,
+.search-form__recent {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 22px;
+}
+
+.search-form__recent {
+  margin-top: 10px;
 }
 
 .search-form__topics-label {
@@ -193,6 +198,7 @@
 .search-form__topics-list {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
@@ -218,13 +224,46 @@
 
 .search-form__topic-chip_active {
   background: #ffffff;
-  color: var(--color-ink);
+  color: #1a1b22;
   border-color: #ffffff;
 }
 
 .search-form__topic-chip_active:hover {
   background: #ffffff;
-  color: var(--color-ink);
+  color: #1a1b22;
+}
+
+.search-form__recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(16, 18, 26, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.search-form__recent-chip:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.search-form__recent-clear {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 4px 6px;
+  transition: color var(--transition-fast);
+}
+
+.search-form__recent-clear:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 @media screen and (max-width: 1024px) {

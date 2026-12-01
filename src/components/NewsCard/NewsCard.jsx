@@ -17,6 +17,22 @@ const formatDate = (dateString) => {
   });
 };
 
+const PLACEHOLDER_THEMES = [
+  "slate",
+  "cobalt",
+  "sage",
+  "amber",
+  "plum",
+];
+
+const getPlaceholderTheme = (name) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) % PLACEHOLDER_THEMES.length;
+  }
+  return PLACEHOLDER_THEMES[Math.abs(hash) % PLACEHOLDER_THEMES.length];
+};
+
 const NewsCard = ({
   article,
   isLoggedIn = false,
@@ -36,6 +52,7 @@ const NewsCard = ({
 
   const sourceName = article?.source?.name || "News Source";
   const sourceInitial = sourceName.charAt(0).toUpperCase();
+  const placeholderTheme = getPlaceholderTheme(sourceName);
   const formattedDate = formatDate(article.publishedAt);
 
   const handleSaveClick = (e) => {
@@ -86,7 +103,10 @@ const NewsCard = ({
             onError={() => setImageError(true)}
           />
         ) : (
-          <div className="news-card__placeholder" aria-hidden="true">
+          <div
+            className={`news-card__placeholder news-card__placeholder_${placeholderTheme}`}
+            aria-hidden="true"
+          >
             <span className="news-card__placeholder-monogram">
               {sourceInitial}
             </span>

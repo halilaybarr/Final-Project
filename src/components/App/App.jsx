@@ -62,6 +62,9 @@ const AppContent = () => {
   const [isDemoFeed, setIsDemoFeed] = useState(
     Boolean(cachedSearch?.isDemoFeed),
   );
+  const [feedProvider, setFeedProvider] = useState(
+    cachedSearch?.provider || "",
+  );
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
@@ -136,13 +139,13 @@ const AppContent = () => {
 
       const result = await fetchNews(
         searchQuery,
-        import.meta.env.VITE_NEWS_API_KEY,
         weekAgo.toISOString().split("T")[0],
         today.toISOString().split("T")[0],
-        100,
+        30,
       );
 
       setIsDemoFeed(Boolean(result.isDemoFeed));
+      setFeedProvider(result.provider || "");
 
       if (result.articles.length === 0) {
         setError(
@@ -158,6 +161,7 @@ const AppContent = () => {
               keyword: searchQuery,
               articles: result.articles,
               isDemoFeed: Boolean(result.isDemoFeed),
+              provider: result.provider || "",
             }),
           );
         } catch {
@@ -316,6 +320,7 @@ const AppContent = () => {
               visibleCards={visibleCards}
               currentSearchKeyword={currentSearchKeyword}
               isDemoFeed={isDemoFeed}
+              feedProvider={feedProvider}
               onSearch={handleSearch}
               onShowMore={showMoreCards}
               isLoggedIn={isLoggedIn}

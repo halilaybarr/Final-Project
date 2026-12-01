@@ -13,6 +13,7 @@ const Main = ({
   visibleCards,
   currentSearchKeyword,
   isDemoFeed,
+  feedProvider,
   onSearch,
   onShowMore,
   isLoggedIn,
@@ -21,7 +22,7 @@ const Main = ({
   isArticleSaved,
   onOpenLoginModal,
 }) => {
-  const [sortBy, setSortBy] = useState("newest");
+  const [sortBy, setSortBy] = useState("relevant");
   const resultsRef = useRef(null);
 
   useEffect(() => {
@@ -31,6 +32,9 @@ const Main = ({
   }, [isLoading]);
 
   const sortedArticles = useMemo(() => {
+    if (sortBy === "relevant") {
+      return articles;
+    }
     const list = [...articles];
     list.sort((a, b) => {
       const timeA = new Date(a.publishedAt || 0).getTime();
@@ -108,9 +112,19 @@ const Main = ({
                       {currentSearchKeyword
                         ? ` for "${currentSearchKeyword}"`
                         : ""}
-                      {isDemoFeed && (
+                      {isDemoFeed ? (
                         <span className="search-results__feed-pill">
                           Curated feed
+                        </span>
+                      ) : (
+                        <span className="search-results__feed-pill search-results__feed-pill_live">
+                          <span
+                            className="search-results__live-dot"
+                            aria-hidden="true"
+                          />
+                          {feedProvider === "newsapi"
+                            ? "Live · NewsAPI"
+                            : "Live global feed"}
                         </span>
                       )}
                     </p>
@@ -121,6 +135,17 @@ const Main = ({
                     role="group"
                     aria-label="Sort articles"
                   >
+                    <button
+                      type="button"
+                      className={`search-results__sort-btn ${
+                        sortBy === "relevant"
+                          ? "search-results__sort-btn_active"
+                          : ""
+                      }`}
+                      onClick={() => setSortBy("relevant")}
+                    >
+                      Top
+                    </button>
                     <button
                       type="button"
                       className={`search-results__sort-btn ${

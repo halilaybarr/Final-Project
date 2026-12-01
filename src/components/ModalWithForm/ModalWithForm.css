@@ -187,8 +187,8 @@
 }
 
 .modal__submit:disabled {
-  background: #e6e8eb;
-  color: #9ca3af;
+  background: var(--color-surface-hover);
+  color: var(--color-ink-subtle);
   box-shadow: none;
   cursor: not-allowed;
 }

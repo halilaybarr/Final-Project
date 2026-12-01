@@ -12,7 +12,13 @@ const TRENDING_TOPICS = [
   "Business",
 ];
 
-const SearchForm = ({ onSearch, initialQuery = "", isLoading = false }) => {
+const SearchForm = ({
+  onSearch,
+  initialQuery = "",
+  isLoading = false,
+  recentSearches = [],
+  onClearRecentSearches,
+}) => {
   const [query, setQuery] = useState(initialQuery);
   const [error, setError] = useState("");
 
@@ -163,6 +169,54 @@ const SearchForm = ({ onSearch, initialQuery = "", isLoading = false }) => {
               ))}
             </div>
           </div>
+
+          {recentSearches.length > 0 && (
+            <div className="search-form__recent" aria-label="Recent searches">
+              <span className="search-form__topics-label">Recent:</span>
+              <div className="search-form__topics-list">
+                {recentSearches.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    className="search-form__recent-chip"
+                    onClick={() => handleTopicClick(term)}
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                      <path
+                        d="M12 7v5l3 2"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    {term}
+                  </button>
+                ))}
+                {onClearRecentSearches && (
+                  <button
+                    type="button"
+                    className="search-form__recent-clear"
+                    onClick={onClearRecentSearches}
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

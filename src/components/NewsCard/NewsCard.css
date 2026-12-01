@@ -25,6 +25,7 @@
   overflow: hidden;
   background: var(--color-surface-subtle);
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .news-card__image {
@@ -72,11 +73,31 @@
   background: linear-gradient(135deg, #f3eef7 0%, #e5dced 100%);
 }
 
+[data-theme="dark"] .news-card__placeholder_slate {
+  background: linear-gradient(135deg, #1b202c 0%, #141822 100%);
+}
+
+[data-theme="dark"] .news-card__placeholder_cobalt {
+  background: linear-gradient(135deg, #162238 0%, #111a2b 100%);
+}
+
+[data-theme="dark"] .news-card__placeholder_sage {
+  background: linear-gradient(135deg, #152620 0%, #101d18 100%);
+}
+
+[data-theme="dark"] .news-card__placeholder_amber {
+  background: linear-gradient(135deg, #272017 0%, #1d1811 100%);
+}
+
+[data-theme="dark"] .news-card__placeholder_plum {
+  background: linear-gradient(135deg, #221b2b 0%, #181320 100%);
+}
+
 .news-card__placeholder-monogram {
   width: 50px;
   height: 50px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--color-card-action-bg);
   color: var(--color-ink);
   font-family: var(--font-serif);
   font-size: 22px;
@@ -85,6 +106,7 @@
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
 }
 
 .news-card__placeholder-label {
@@ -106,9 +128,10 @@
   left: 16px;
   z-index: 4;
   padding: 7px 14px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--color-card-action-bg);
   backdrop-filter: blur(8px);
   border-radius: 10px;
+  border: 1px solid var(--color-border);
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 600;
@@ -137,8 +160,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--color-card-action-bg);
   color: var(--color-ink-muted);
+  border: 1px solid var(--color-border);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-sm);
   transition: background-color var(--transition-fast), color var(--transition-fast),
@@ -146,7 +170,7 @@
 }
 
 .news-card__action-button:hover {
-  background: #ffffff;
+  background: var(--color-surface);
   color: var(--color-ink);
   transform: scale(1.06);
   box-shadow: var(--shadow-md);
@@ -167,7 +191,7 @@
 
 .news-card__action-button_remove:hover {
   color: var(--color-danger);
-  background: #ffffff;
+  background: var(--color-surface);
 }
 
 .news-card__body {

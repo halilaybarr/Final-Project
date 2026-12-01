@@ -11,6 +11,8 @@
   --color-surface: #ffffff;
   --color-surface-subtle: #f5f6f7;
   --color-surface-hover: #ebedf0;
+  --color-header-bg: rgba(255, 255, 255, 0.94);
+  --color-card-action-bg: rgba(255, 255, 255, 0.95);
   --color-border: rgba(26, 27, 34, 0.1);
   --color-border-strong: rgba(26, 27, 34, 0.22);
 
@@ -23,6 +25,14 @@
   --color-danger-soft: #fef2f2;
   --color-success: #16a34a;
   --color-success-soft: #f0fdf4;
+  --color-success-text: #15803d;
+
+  --color-shimmer-base: #eceef1;
+  --color-shimmer-highlight: #f6f7f9;
+  --color-toast-bg: #1a1b22;
+  --color-toast-text: #ffffff;
+  --color-inverse-bg: #1a1b22;
+  --color-inverse-text: #ffffff;
 
   /* Typography */
   --font-sans: "Roboto", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -68,6 +78,49 @@
   -webkit-text-size-adjust: 100%;
 }
 
+[data-theme="dark"] {
+  --color-ink: #f3f4f6;
+  --color-ink-secondary: #c3c8d4;
+  --color-ink-muted: #939aa8;
+  --color-ink-subtle: #6e7585;
+
+  --color-surface: #12141b;
+  --color-surface-subtle: #0b0d12;
+  --color-surface-hover: #1d212d;
+  --color-header-bg: rgba(18, 20, 27, 0.92);
+  --color-card-action-bg: rgba(18, 20, 27, 0.88);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.22);
+
+  --color-accent: #4d8eff;
+  --color-accent-hover: #3b7ef5;
+  --color-accent-active: #2e6fe0;
+  --color-accent-soft: rgba(77, 142, 255, 0.16);
+
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.14);
+  --color-success: #22c55e;
+  --color-success-soft: rgba(34, 197, 94, 0.14);
+  --color-success-text: #4ade80;
+
+  --color-shimmer-base: #1b1f2a;
+  --color-shimmer-highlight: #262b3a;
+  --color-toast-bg: #1e222e;
+  --color-toast-text: #f3f4f6;
+  --color-inverse-bg: #f3f4f6;
+  --color-inverse-text: #12141b;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65),
+    0 6px 16px rgba(0, 0, 0, 0.4);
+  --shadow-focus: 0 0 0 3px rgba(77, 142, 255, 0.35);
+
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -86,6 +139,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 a {
@@ -111,7 +165,8 @@ select {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
